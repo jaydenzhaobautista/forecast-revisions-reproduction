@@ -4,6 +4,19 @@ Jayden Bautista and Jeffrey Zhou · California Institute of Technology
 
 [AAAI 2027 Workshop on AI for Time Series Analysis (AI4TS)](https://uconn-dsis.github.io/ai4ts-aaai2027/) · Oral presentation
 
+## Research Overview
+
+We investigate whether time series foundation models produce
+consistent probabilistic forecasts when no new information
+becomes available.
+
+Our study evaluates four model releases (Chronos-2,
+Chronos-Bolt, Moirai-1.1, and Moirai-2) across 44 time
+series spanning financial markets, electricity transformers,
+and air quality.
+
+## Forecast Revisions in Practice
+
 A transformer sensor sends its last reading at 23:00. We ask Moirai-2 to
 forecast the oil temperature at 15:00 the next day. To simulate a maintenance
 break, we withhold the next eight readings. At 07:00 we ask again, with eight
@@ -19,12 +32,25 @@ prediction intervals. We ranked 118 days by how much the forecast moved
 relative to the original interval width. The left panel shows a typical
 change and the right one is near the 90th percentile.
 
-We tested Chronos-2, Chronos-Bolt, Moirai-1.1 and Moirai-2 on 44 time series.
 The comparison always holds the target time fixed. Here, 15:00 is step 16
 in the first request and step 8 in the second. When the pause itself tells
 you nothing new, you can keep the original forecast for that time.
 
-## Reproduce the paper
+## Key Findings
+
+- All four model releases exhibit forecast revisions despite
+  receiving no additional observations.
+- Median quantile revisions range from 7% to 104% of the
+  original prediction interval width in the primary experiment.
+- Numerical placeholders marked as missing can influence
+  Moirai forecasts.
+- An input-orientation correction produces exact agreement
+  between two Moirai-2 inference interfaces across 4,388
+  evaluation cases.
+- Anchoring inference to the last observed timestamp prevents
+  revisions for a fixed forecast endpoint.
+
+## Reproducing the Experiments
 
 From the repository root, run the following with Python 3.12.
 
@@ -44,7 +70,7 @@ and plots. The paper cites [commit 8c446b5](https://github.com/jsz-05/forecast-r
 
 Run the unit tests with `.venv-analysis/bin/python -m unittest discover -s src`.
 
-## Where to start in the code
+## Implementation Guide
 
 | Question | Code |
 | --- | --- |
@@ -58,7 +84,7 @@ Run the unit tests with `.venv-analysis/bin/python -m unittest discover -s src`.
 exploratory checks. To generate fresh predictions, follow the
 [model setup and inference instructions](RERUN.md).
 
-## Data
+## Datasets and Provenance
 
 The repository includes scores and selected predictions. The raw datasets
 and model weights are downloaded separately.
