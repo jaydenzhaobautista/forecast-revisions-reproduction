@@ -168,6 +168,8 @@ def check_fits(results):
 
 
 def main():
+    if not __debug__:
+        raise RuntimeError("Use Python without -O so all checks are enabled.")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--fresh", action="store_true", help="Read new runs from results/followup"

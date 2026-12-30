@@ -1,5 +1,6 @@
 """Rebuild paper tables and figures from the released scores, without model weights."""
 
+import csv
 import hashlib
 import json
 import subprocess
@@ -149,6 +150,19 @@ def check_etf_alerts():
     return paused["cases"]
 
 
+def replay_followup():
+    """Rebuild the appendix and verify its numbers with an independent calculation."""
+    for script in ("summarize.py", "check.py"):
+        subprocess.run([sys.executable, str(ROOT / "followup" / script)], cwd=ROOT, check=True)
+
+    output = ROOT / "output" / "followup"
+    counts = {}
+    for name in ("directions", "followup", "sweep"):
+        with (output / f"{name}.csv").open(newline="") as stream:
+            counts[name] = sum(1 for _ in csv.DictReader(stream))
+    return counts
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run without -O so all numerical checks are enabled.")
@@ -168,7 +182,9 @@ def main():
     ):
         subprocess.run([sys.executable, str(ROOT / "src" / script)], cwd=ROOT, check=True)
 
+    followup = replay_followup()
     verification = {
+        "followup_rows_checked": followup,
         "etf_reference_cases_checked": cases,
         "release_hashes_checked": count,
         "comparison_records_recomputed": len(records),
