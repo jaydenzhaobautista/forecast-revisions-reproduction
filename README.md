@@ -6,14 +6,14 @@ Jayden Bautista and Jeffrey Zhou · California Institute of Technology
 
 ## Research Overview
 
-We investigate whether time series foundation models produce
-consistent probabilistic forecasts when no new information
-becomes available.
+If a sensor stops reporting for eight hours, should a model change its
+forecast for the same time tomorrow? We compare two requests that contain
+exactly the same observations. The second one ends with eight missing readings.
 
-Our study evaluates four model releases (Chronos-2,
-Chronos-Bolt, Moirai-1.1, and Moirai-2) across 44 time
-series spanning financial markets, electricity transformers,
-and air quality.
+We tested Chronos-2, Chronos-Bolt, Moirai-1.1 and Moirai-2 on 44 time series
+from financial markets, electricity transformers and air quality. The
+[appendix experiments](followup/README.md) also test two fitted statistical
+models and the input processing in Toto and TimesFM.
 
 ## Forecast Revisions in Practice
 
@@ -38,21 +38,21 @@ you nothing new, you can keep the original forecast for that time.
 
 ## Key Findings
 
-- All four model releases exhibit forecast revisions despite
-  receiving no additional observations.
-- Median quantile revisions range from 7% to 104% of the
-  original prediction interval width in the primary experiment.
-- Numerical placeholders marked as missing can influence
-  Moirai forecasts.
-- An input-orientation correction produces exact agreement
-  between two Moirai-2 inference interfaces across 4,388
-  evaluation cases.
-- Anchoring inference to the last observed timestamp prevents
-  revisions for a fixed forecast endpoint.
+- In the primary experiment, Chronos-2, Chronos-Bolt and Moirai-1.1 each
+  changed at least one forecast quantile in all 4,388 cases. Median revisions
+  ranged from 6.8% to 104.5% of the original prediction interval width.
+- In Moirai-1.1, a number stored in a missing slot can still affect the
+  forecast. Replacing zeros with the last reading while keeping the missing
+  flags reduced mean loss by 23.9% to 73.1% across the three datasets.
+- Correcting the input time axis made two Moirai-2 interfaces agree exactly
+  on all 4,388 cases. Both still changed their forecasts after the pause.
+- For Chronos, moving the pause from 15 to 16 steps reduced revisions.
+  They grew again at 17 steps. At 16 steps the original readings retain
+  their grouping, but the forecast step changes too.
 
 ## Reproducing the Experiments
 
-From the repository root, run the following with Python 3.12.
+From the repository root, use Python 3.12.
 
 ```bash
 python3.12 -m venv .venv-analysis
@@ -60,15 +60,29 @@ python3.12 -m venv .venv-analysis
 .venv-analysis/bin/python reproduce.py
 ```
 
-Once the dependencies are installed, this runs offline. It checks the release
-files, recomputes 408 comparisons from saved scores and regenerates the tables
-and plots. The paper cites [commit 8c446b5](https://github.com/jsz-05/forecast-revisions-reproduction/tree/8c446b5c8b8903bece24ff38ecc24b6f51c1b141).
+The last command runs offline on the saved scores. It verifies checksums,
+recomputes 408 comparisons, rebuilds all 19 tables and four paper figures,
+and independently checks 69 bootstrap intervals. It needs no model weights
+or raw price data.
 
-- `output/figures/paired_examples.png` is the plot above.
-- `output/tables/` contains the LaTeX tables. `output/placeholders.csv` compares ways to represent missing readings in Moirai-1.1.
-- `results/replay_verification.json` records the checks, including the comparison of 4,388 Moirai-2 forecasts across two interfaces.
+| Where to look | Contents |
+| --- | --- |
+| `output/tables/` and `output/figures/` | Original tables and plots, including the example above |
+| `output/followup/` | Tables 11, 18 and 19, Figure 4 and the underlying summaries |
+| [Published appendix results](followup/summary/) | Reference CSVs, LaTeX tables and the alignment plot |
+| `results/replay_verification.json` | Checks performed and number of cases verified |
 
-Run the unit tests with `.venv-analysis/bin/python -m unittest discover -s src`.
+For a quick test of timing and scoring, run both commands.
+
+```bash
+.venv-analysis/bin/python -m unittest discover -s src
+.venv-analysis/bin/python -m unittest discover -s followup
+```
+
+The paper cites [8c446b5](https://github.com/jaydenzhaobautista/forecast-revisions-reproduction/tree/8c446b5c8b8903bece24ff38ecc24b6f51c1b141)
+for the original experiments. This version includes the camera-ready additions.
+[MANIFEST.json](MANIFEST.json) covers code, dependencies, provenance, scores and
+reference outputs. Documentation can change independently.
 
 ## Implementation Guide
 
@@ -79,6 +93,10 @@ Run the unit tests with `.venv-analysis/bin/python -m unittest discover -s src`.
 | Can a number marked as missing still affect the forecast? | [Change only the stored values](src/controls.py) and [compare the results](src/placeholder_summary.py) |
 | Why did the two Moirai-2 interfaces disagree? | [Inspect the input shapes](minimal_moirai2_reproducer.py) or [check the correction](src/moirai2_repair.py) |
 | When do ETF alerts change? | [Compare prices with changes from the last price](src/etf_reference.py) |
+| When do larger revisions help or hurt? | [Separate gains and costs](followup/metrics.py) |
+| Do the original input groups matter? | [Vary pause length at a fixed target](followup/sweep.py) |
+| What does the model see after preprocessing? | [Inspect Toto and TimesFM inputs](followup/neural.py) |
+| Should a forecast change while waiting? | [Compare two paths through ARIMA and ETS](followup/state_space.py) |
 
 [Experiment notes](EXPERIMENTS.md) give the data splits, metrics, seeds and
 exploratory checks. To generate fresh predictions, follow the
