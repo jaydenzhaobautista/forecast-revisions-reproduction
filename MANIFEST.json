@@ -1,8 +1,4 @@
 {
-  ".gitignore": "c677d4e4ad3ffce46f7365cf0bc18e29e8f9968bcebd4154ea0f0f6a60d626e5",
-  "EXPERIMENTS.md": "8c6dace355769400915bf9d52320d5edba4c694bbc537f0540331e203bb43300",
-  "README.md": "480cd0c7e8596958b6b42dc31acdba4504ea785e4617996fbbe39f263ee58b3d",
-  "RERUN.md": "571bda9ee9e7c3945e47b763b43390bf906642ec8bd01588fdc2572300355fa0",
   "asset_manifest.json": "15d33de16c4afbd0196accdd72c0e24077ab0bb8d63cf13d9fd32bdd2a645c17",
   "cached/case_metrics.npz": "37147166504afca506e14108b4dc8e2b4c2fa94f092f5bd5635cf7c3c8ee5179",
   "cached/etf_reference.npz": "1c33dc35c49c86aaa74df66a5929ebc778729821abb9c0bd49ea17a4c9836768",

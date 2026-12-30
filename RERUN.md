@@ -1,6 +1,6 @@
 # Rerun inference
 
-First [set up the analysis environment](README.md#reproduce-the-paper) with Python 3.12.
+First [set up the analysis environment](README.md#reproducing-the-experiments) with Python 3.12.
 The three environments below keep Chronos and the two versions of uni2ts separate.
 We tested the lock files on macOS with CPU inference. The models take several GB
 of disk space. Run the commands from the repository root.
