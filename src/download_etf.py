@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -25,13 +25,13 @@ def main(root=ROOT, symbols=None):
         path = raw / f"{symbol}.json"
         if not path.exists():
             url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
-            params = dict(
-                period1=int(datetime(2006, 1, 1, tzinfo=timezone.utc).timestamp()),
-                period2=int(datetime(2026, 11, 1, tzinfo=timezone.utc).timestamp()),
-                interval="1d",
-                events="div,splits",
-                includeAdjustedClose="true",
-            )
+            params = {
+                "period1": int(datetime(2006, 1, 1, tzinfo=UTC).timestamp()),
+                "period2": int(datetime(2026, 11, 1, tzinfo=UTC).timestamp()),
+                "interval": "1d",
+                "events": "div,splits",
+                "includeAdjustedClose": "true",
+            }
             response = requests.get(
                 url, params=params, headers={"User-Agent": "Mozilla/5.0"}, timeout=45
             )
@@ -69,30 +69,30 @@ def main(root=ROOT, symbols=None):
         f["log_wealth"] = np.log(f.adj_close)
         frames.append(f)
         records.append(
-            dict(
-                symbol=symbol,
-                rows=len(f),
-                start=str(f.date.min().date()),
-                end=str(f.date.max().date()),
-                removed_dates=removed,
-                timezone=zone,
-                dividends=len(payload.get("events", {}).get("dividends", {})),
-                splits=payload.get("events", {}).get("splits", {}),
-                sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-            )
+            {
+                "symbol": symbol,
+                "rows": len(f),
+                "start": str(f.date.min().date()),
+                "end": str(f.date.max().date()),
+                "removed_dates": removed,
+                "timezone": zone,
+                "dividends": len(payload.get("events", {}).get("dividends", {})),
+                "splits": payload.get("events", {}).get("splits", {}),
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            }
         )
         print(symbol, len(f), flush=True)
     panel = pd.concat(frames, ignore_index=True)
     panel.to_csv(root / "data/etf_panel.csv", index=False)
-    info = dict(
-        source="Yahoo Finance chart endpoint, public unauthenticated daily data",
-        retrieved_utc=datetime.now(timezone.utc).isoformat(),
-        requested_start="2006-01-01",
-        requested_end_exclusive="2026-11-01",
-        target="Origin-relative vendor dividend/split-adjusted wealth ratios",
-        raw_files=records,
-        panel_sha256=hashlib.sha256((root / "data/etf_panel.csv").read_bytes()).hexdigest(),
-    )
+    info = {
+        "source": "Yahoo Finance chart endpoint, public unauthenticated daily data",
+        "retrieved_utc": datetime.now(UTC).isoformat(),
+        "requested_start": "2006-01-01",
+        "requested_end_exclusive": "2026-11-01",
+        "target": "Origin-relative vendor dividend/split-adjusted wealth ratios",
+        "raw_files": records,
+        "panel_sha256": hashlib.sha256((root / "data/etf_panel.csv").read_bytes()).hexdigest(),
+    }
     (root / "data/etf_source_manifest.json").write_text(json.dumps(info, indent=2) + "\n")
     print(json.dumps(info, indent=2))
 

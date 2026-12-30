@@ -69,12 +69,8 @@ def main():
         transform = model.get_default_transform()
         checks = []
         for v in paused:
-            transformed = list(
-                transform.apply(
-                    [{"target": v.copy(), "start": pd.Period("2000-01-01", freq="D")}],
-                    is_train=False,
-                )
-            )[0]
+            example = {"target": v.copy(), "start": pd.Period("2000-01-01", freq="D")}
+            (transformed,) = transform.apply([example], is_train=False)
             checks.append(
                 bool(
                     np.array_equal(transformed["target"][0], np.nan_to_num(v))

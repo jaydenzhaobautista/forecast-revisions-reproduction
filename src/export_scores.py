@@ -7,7 +7,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from case_metrics import distribution_metrics, moirai_metrics, pair_metrics, score_metrics
+from case_metrics import (
+    distribution_metrics,
+    moirai_metrics,
+    pair_metrics,
+    score_metrics,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"]
@@ -16,7 +21,7 @@ MODELS = ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment-root", type=Path, default=ROOT)
-    parser.add_argument("--output", type=Path, default=ROOT / "cached")
+    parser.add_argument("--output", type=Path, default=ROOT / "output" / "new_case_scores")
     args = parser.parse_args()
     source, dest = args.experiment_root, args.output
     dest.mkdir(parents=True, exist_ok=True)
@@ -27,9 +32,14 @@ def main():
         for name, value in data.items():
             arrays[key + "_" + name] = value
         entries.append(
-            dict(
-                key=key, fields=list(data), kind=kind, file=filename, path=path, options=options
-            )
+            {
+                "key": key,
+                "fields": list(data),
+                "kind": kind,
+                "file": filename,
+                "path": path,
+                "options": options,
+            }
         )
 
     meta = pd.read_csv(source / "data/windows.csv")

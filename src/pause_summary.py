@@ -62,16 +62,16 @@ def summarize(cases):
     cases = split_by_drift(cases)
     rows = []
     for (model, dataset), group in cases.groupby(["model", "dataset"], sort=False):
-        row = dict(
-            model=model,
-            dataset=dataset,
-            cases=len(group),
-            max_request_diff=group.max_request_diff.max(),
-            max_leading=group.leading.max(),
-            leading=group.leading.median(),
-            trailing=group.trailing.median(),
-            native=group.native.median(),
-        )
+        row = {
+            "model": model,
+            "dataset": dataset,
+            "cases": len(group),
+            "max_request_diff": group.max_request_diff.max(),
+            "max_leading": group.leading.max(),
+            "leading": group.leading.median(),
+            "trailing": group.trailing.median(),
+            "native": group.native.median(),
+        }
         for label, part in (("small", group[~group.larger]), ("large", group[group.larger])):
             change = part.loss_change
             row[label + "_n"] = len(change)
