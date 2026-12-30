@@ -46,7 +46,7 @@ def scored_cases(study):
             yield frame
 
 
-def summarize(cases):
+def split_by_drift(cases):
     """Rank separately within each series so each half has the same series mix."""
     keys = ["model", "dataset", "series"]
     if cases.duplicated(keys + ["origin"]).any() or cases.isna().any().any():
@@ -55,6 +55,11 @@ def summarize(cases):
     series = cases.groupby(keys)
     # A date tie-break makes the split reproducible if two revisions match.
     cases["larger"] = series.cumcount() >= series["origin"].transform("size") / 2
+    return cases
+
+
+def summarize(cases):
+    cases = split_by_drift(cases)
     rows = []
     for (model, dataset), group in cases.groupby(["model", "dataset"], sort=False):
         row = dict(

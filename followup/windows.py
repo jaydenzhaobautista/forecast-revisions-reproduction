@@ -54,3 +54,7 @@ def save_errors(model, horizon, gap, cases, targets, original, later):
 
     FRESH.mkdir(parents=True, exist_ok=True)
     errors.to_csv(FRESH / f"{model}_H{horizon}_g{gap}.csv.gz", compression=GZIP)
+
+
+def summary_dir(fresh):
+    return ROOT / "output" / ("followup-fresh" if fresh else "followup")
