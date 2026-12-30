@@ -1,0 +1,4 @@
+-r ../requirements-analysis.txt
+statsmodels==0.15.0
+patsy==1.0.3
+packaging==26.3
